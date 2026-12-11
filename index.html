@@ -770,6 +770,7 @@
       <div class="dropdown">
         <button onclick="addRegistrationMarks()">إضافة علامات التسجيل</button>
         <button onclick="smartFillPage()">تعبئة ذكية للورقة</button>
+        <button onclick="openCupModal()">باترون كوب مخروطي...</button>
         <button onclick="openCheckPage()">صفحة الفحص والمعاينة</button>
         <button onclick="openCutModal()">إرسال إلى القص</button>
       </div>
@@ -1228,6 +1229,25 @@
 </div>
 
 <!-- Help Modal -->
+<div class="modal-backdrop" id="cup-modal">
+  <div class="dialog-card">
+    <div class="dialog-header">
+      <span>باترون كوب مخروطي</span>
+      <button class="icon-mini" onclick="closeModal('cup-modal')">✕</button>
+    </div>
+    <div class="dialog-body">
+      <label style="font-size:12px;">قطر الأعلى (ملم)<input type="number" id="cup2-d1" value="80" min="10" max="400" style="display:block; width:110px;"></label>
+      <label style="font-size:12px;">قطر الأسفل (ملم)<input type="number" id="cup2-d2" value="60" min="5" max="400" style="display:block; width:110px;"></label>
+      <label style="font-size:12px;">الارتفاع (ملم)<input type="number" id="cup2-h" value="95" min="10" max="500" style="display:block; width:110px;"></label>
+      <p style="font-size:12px; color:var(--text-muted);">يُضاف الباترون إلى الصفحة الحالية دون حذف ما فيها.</p>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn-secondary" onclick="closeModal('cup-modal')">إلغاء</button>
+      <button class="btn-primary" onclick="confirmCupModal()">إضافة الباترون</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="help-modal">
   <div class="dialog-card">
     <div class="dialog-header">
@@ -2900,6 +2920,15 @@
     document.getElementById(id).classList.remove('open');
   }
 
+  // Cup pattern from inside the editor: adds to the current page, keeps existing shapes
+  function openCupModal() {
+    document.getElementById('cup-modal').classList.add('open');
+  }
+
+  function confirmCupModal() {
+    if (createCupPattern('cup2-')) closeModal('cup-modal');
+  }
+
   // Help search: shows only the instructions that contain the typed words
   function filterHelp(q) {
     const term = (q || '').trim().toLowerCase();
@@ -3092,10 +3121,10 @@
   //   R1    = L * D1 / (D1 - D2)              radius of the top edge arc
   //   R2    = R1 - L                          radius of the bottom edge arc
   //   theta = pi * D1 / R1                    sector angle (radians)
-  function createCupPattern() {
-    const D1 = parseFloat(document.getElementById('cup-d1').value);
-    const D2 = parseFloat(document.getElementById('cup-d2').value);
-    const H = parseFloat(document.getElementById('cup-h').value);
+  function createCupPattern(p = 'cup-') {
+    const D1 = parseFloat(document.getElementById(p + 'd1').value);
+    const D2 = parseFloat(document.getElementById(p + 'd2').value);
+    const H = parseFloat(document.getElementById(p + 'h').value);
     if (!(D1 > D2 && D2 > 0 && H > 0)) { alert('قطر الأعلى لازم يكون أكبر من قطر الأسفل، وكل القيم أكبر من صفر.'); return false; }
     const L = Math.sqrt(H * H + ((D1 - D2) / 2) ** 2);
     const R1 = L * D1 / (D1 - D2), R2 = R1 - L;
